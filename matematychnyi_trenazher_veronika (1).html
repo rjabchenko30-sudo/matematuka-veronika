@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Математичний тренажер — Вероніка</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#202438;background:#f4f6fb}
+body{margin:0;padding:24px 14px}.wrap{max-width:850px;margin:auto}
+header,.panel{background:white;border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 5px 20px #26345b12}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px;color:#263b70}
+.sub{color:#5d6680;line-height:1.5}
+.progress{height:9px;background:#e8ebf4;border-radius:20px;overflow:hidden;margin:16px 0 6px}
+#bar{height:100%;width:0;background:#5478d4;transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:#65708b;font-size:14px}
+.qnum{font-weight:bold;color:#5478d4;margin-bottom:10px}
+.question{font-size:19px;line-height:1.5;margin:0 0 18px}
+.option{display:block;border:1px solid #dce1ed;border-radius:12px;padding:13px 14px;margin:9px 0;cursor:pointer;line-height:1.4}
+.option:hover{background:#f6f8ff;border-color:#8ea5e3}
+.option input{margin-right:9px;accent-color:#5478d4}
+.option.correct{border-color:#259b69;background:#effaf4}
+.option.wrong{border-color:#d65b65;background:#fff3f3}
+.feedback{margin-top:14px;padding:13px;border-radius:12px;line-height:1.45;display:none}
+.feedback.good{display:block;background:#effaf4;color:#17633f}
+.feedback.bad{display:block;background:#fff4e9;color:#774715}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:11px;padding:12px 19px;font-size:16px;font-weight:bold;cursor:pointer}
+.primary{background:#315dbb;color:white}.secondary{background:#edf0f7;color:#34415f}
+button:disabled{opacity:.45;cursor:not-allowed}
+#result{display:none;text-align:center}
+.score{font-size:42px;font-weight:bold;color:#315dbb;margin:12px}
+.small{font-size:13px;color:#6b748b}
+</style>
+</head>
+<body><main class="wrap">
+<header>
+<h1>Математичний тренажер</h1>
+<div class="sub">Підготовка до НМТ · Аналогічні завдання за матеріалами роботи Вероніки</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="meta"><span id="counter">Завдання 1 із 15</span><span id="points">Правильних: 0</span></div>
+</header>
+<section class="panel" id="quiz">
+<div class="qnum" id="qnum">ЗАВДАННЯ 1</div>
+<p class="question" id="question"></p>
+<div id="options"></div>
+<div id="feedback" class="feedback" aria-live="polite"></div>
+<div class="actions">
+<button class="primary" id="check" disabled>Перевірити</button>
+<button class="secondary" id="next" disabled>Наступне завдання →</button>
+</div>
+</section>
+<section class="panel" id="result">
+<h2>Тест завершено!</h2>
+<div class="score" id="score"></div>
+<p id="message"></p>
+<p class="small">Результат обчислено автоматично на цьому пристрої.</p>
+<button class="primary" onclick="restart()">Пройти ще раз</button>
+</section>
+</main>
+<script>
+const questions = [
+{q:"Автомобіль двічі заправили по 40 л пального. Ціна 1 л під час другого заправлення була на 2,5% вищою. Загалом витратили 4860 грн. Якою була ціна 1 л під час першого заправлення?",
+o:["55 грн","60 грн","62 грн","65 грн"],a:1,e:"Нехай перша ціна — x грн. Тоді 40x + 40·1,025x = 4860; 81x = 4860; x = 60 грн."},
+{q:"Знайдіть суму коренів рівняння log₂(x² − 1) = 3.",
+o:["−6","0","3","6"],a:1,e:"ОДЗ: x² − 1 > 0. Маємо x² − 1 = 8, тобто x² = 9; корені −3 і 3. Їх сума дорівнює 0."},
+{q:"Яка область визначення функції y = log₃ x?",
+o:["Усі дійсні x","x ≥ 0","x > 0","x ≠ 0"],a:2,e:"Аргумент логарифма має бути строго додатним: x > 0."},
+{q:"Обчисліть 3^(−log₃ 2).",
+o:["−2","2","1/2","1/3"],a:2,e:"3^(log₃ 2) = 2, а від'ємний показник означає обернене число: 1/2."},
+{q:"Спростіть вираз (1 − cos² α)/(tg α · cos α), якщо вираз визначений.",
+o:["sin α","cos α","tg α","1"],a:0,e:"1 − cos² α = sin² α, а tg α · cos α = sin α. Отже, результат — sin α."},
+{q:"Кути α і β доповняльні: α + β = 90°. Якщо cos α = 1/2, знайдіть sin β.",
+o:["1/2","√3/2","1","√2/2"],a:0,e:"Оскільки β = 90° − α, то sin β = cos α = 1/2."},
+{q:"Яке твердження правильне для графіків y = −2ˣ та y = x³?",
+o:["Графік y = −2ˣ проходить через (0; 1)","Графік y = −2ˣ лежить нижче осі Ox","Графік y = x³ симетричний відносно осі Oy","Обидві функції парні"],a:1,e:"2ˣ > 0 для всіх x, тому −2ˣ < 0 і графік розташований нижче осі Ox."},
+{q:"Знайдіть найбільше значення f(x) = x³ − 3x² + 20 на відрізку [1; 5].",
+o:["16","18","20","70"],a:3,e:"f′(x)=3x(x−2). Перевіряємо x=1, 2, 5: f(1)=18, f(2)=16, f(5)=70. Найбільше значення — 70."},
+{q:"Об'єм циліндра дорівнює 72π см³, радіус основи — 3 см. Знайдіть висоту циліндра.",
+o:["6 см","8 см","9 см","12 см"],a:1,e:"V = πr²h. Тому 72π = 9πh, звідси h = 8 см."},
+{q:"Скільки різних дійсних коренів має рівняння x² − 5x + 6 = 0?",
+o:["Жодного","Один","Два","Три"],a:2,e:"x² − 5x + 6 = (x−2)(x−3), тому корені 2 і 3 — два різні корені."},
+{q:"За якого значення a рівняння (a − 2)x = a + 4 не має єдиного розв'язку?",
+o:["a = −4","a = −2","a = 2","a = 4"],a:2,e:"При a=2 коефіцієнт при x дорівнює нулю, а права частина дорівнює 6. Маємо 0·x=6 — розв'язків немає."},
+{q:"За якого значення a рівняння x² − 2ax + a² + 1 = 0 має дійсні корені?",
+o:["За всіх a","Лише за a > 0","Лише за a < 0","За жодного дійсного a"],a:3,e:"D = (−2a)² − 4(a²+1) = −4 < 0 для будь-якого a. Дійсних коренів немає."},
+{q:"Знайдіть значення x, якщо (a + 2)x = 12 − 3a та a = 2.",
+o:["1","3/2","2","5/2"],a:1,e:"Підставляємо a=2: 4x=6, отже x=6/4=3/2."},
+{q:"Знайдіть похідну функції y = 4x³ − 5x² + 7.",
+o:["12x² − 10x","4x² − 5x","12x³ − 10x²","12x² − 5x"],a:0,e:"За правилом степеня: (4x³)'=12x², (−5x²)'=−10x, похідна сталої дорівнює нулю."},
+{q:"Знайдіть суму цілих чисел від −2 до 3 включно.",
+o:["1","2","3","4"],a:2,e:"−2 + (−1) + 0 + 1 + 2 + 3 = 3."}
+];
+let index=0, score=0, selected=null, locked=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const item=questions[index]; selected=null;locked=false;
+ $("qnum").textContent="ЗАВДАННЯ "+(index+1);
+ $("question").textContent=item.q;
+ $("counter").textContent=`Завдання ${index+1} із ${questions.length}`;
+ $("points").textContent=`Правильних: ${score}`;
+ $("bar").style.width=(index/questions.length*100)+"%";
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("options").innerHTML="";
+ item.o.forEach((v,i)=>{
+  const lab=document.createElement("label");lab.className="option";
+  lab.innerHTML=`<input type="radio" name="answer" value="${i}"> ${String.fromCharCode(65+i)}. ${v}`;
+  lab.querySelector("input").addEventListener("change",()=>{selected=i;$("check").disabled=false});
+  $("options").appendChild(lab);
+ });
+ $("check").style.display="inline-block";$("check").disabled=true;
+ $("next").style.display="inline-block";$("next").disabled=true;
+ $("next").textContent=index===questions.length-1?"Показати результат":"Наступне завдання →";
+}
+$("check").onclick=()=>{
+ if(selected===null||locked)return;locked=true;
+ const item=questions[index], good=selected===item.a;
+ if(good)score++;
+ [...$("options").children].forEach((el,i)=>{
+  el.classList.toggle("correct",i===item.a);
+  el.classList.toggle("wrong",i===selected&&!good);
+  el.querySelector("input").disabled=true;
+ });
+ $("feedback").className="feedback "+(good?"good":"bad");
+ $("feedback").textContent=(good?"Правильно! ":"Спробуй розібратися. ")+item.e;
+ $("points").textContent=`Правильних: ${score}`;
+ $("check").disabled=true;$("next").disabled=false;
+};
+$("next").onclick=()=>{
+ if(index<questions.length-1){index++;render();}
+ else{
+  $("quiz").style.display="none";$("result").style.display="block";
+  $("bar").style.width="100%";$("counter").textContent="Тест завершено";
+  $("score").textContent=`${score} із ${questions.length}`;
+  $("message").textContent=score>=13?"Чудовий результат!":score>=9?"Гарна робота! Повтори завдання, у яких були помилки.":"Продовжуй тренуватися — розбір пояснень допоможе закріпити матеріал.";
+ }
+};
+function restart(){index=0;score=0;$("result").style.display="none";$("quiz").style.display="block";render();}
+render();
+</script></body></html>
